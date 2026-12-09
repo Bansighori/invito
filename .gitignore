@@ -24,3 +24,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# API encryption private keys
+server/secrets/api-private.pem
+
+# Keep generated private keys out of Git

@@ -7,7 +7,7 @@ import {
   Check,
   CheckCheck,
 } from "lucide-react";
-import axios from "axios";
+import api from "../api/axios";
 import socket from "../socket";
 import "./SupportChat.css";
 
@@ -121,41 +121,40 @@ function SupportChat() {
   }, []);
 
   // Load previous messages.
-  useEffect(() => {
-    let active = true;
 
-    const loadChatHistory = async () => {
-      try {
-        if (!token) return;
+// LOAD PREVIOUS CHAT MESSAGES
+// ==========================================
 
-        const response = await axios.get(
-          "http://localhost:5000/api/chat",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+useEffect(() => {
+  let active = true;
 
-        if (active && response.data.success) {
-          setMessages(response.data.messages || []);
-        }
-      } catch (error) {
-        console.error(
-          "Chat history error:",
-          error.response?.data || error
-        );
-      } finally {
-        if (active) setLoadingHistory(false);
+  const loadChatHistory = async () => {
+    try {
+      if (!token) return;
+
+      const response = await api.get("/chat");
+
+      if (active && response.data.success) {
+        setMessages(response.data.messages || []);
       }
-    };
+    } catch (error) {
+      console.error(
+        "Chat history error:",
+        error.response?.data || error
+      );
+    } finally {
+      if (active) {
+        setLoadingHistory(false);
+      }
+    }
+  };
 
-    loadChatHistory();
+  loadChatHistory();
 
-    return () => {
-      active = false;
-    };
-  }, [token]);
+  return () => {
+    active = false;
+  };
+}, [token]);
 
   // Socket connection and live messages.
   useEffect(() => {

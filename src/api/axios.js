@@ -1,4 +1,5 @@
 import axios from "axios";
+import installEncryptionInterceptors from "./encryptionInterceptors";
 
 const PUBLIC_AUTH_PATHS = [
   "/auth/login",
@@ -57,5 +58,7 @@ api.interceptors.request.use(
   },
   (error) => Promise.reject(error)
 );
+// Install automatic API encryption
+installEncryptionInterceptors(api);
 
 export default api;

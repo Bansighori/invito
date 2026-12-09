@@ -17,6 +17,11 @@ const connectDB = require("./config/db");
 const seedTemplatesIfEmpty = require("./config/seedTemplatesIfEmpty");
 
 // Routes
+const apiEncryptionRoutes = require("./routes/apiEncryptionRoutes");
+const apiEncryptionMiddleware = require(
+  "./middleware/apiEncryptionMiddleware"
+);
+const encryptionTestRoutes = require("./routes/encryptionTestRoutes");
 const templateRoutes = require("./routes/templateRoutes");
 const invitationRoutes = require("./routes/invitationRoutes");
 const guestRoutes = require("./routes/guestRoutes");
@@ -47,20 +52,61 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests without an Origin header, such as server-to-server.
+
+      // Allow requests without an Origin header
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
 
       return callback(new Error("Origin not allowed by CORS"));
     },
+
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+
+    methods: [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS"
+    ],
+
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+
+      // Encryption headers
+      "x-encrypted-key",
+      "x-encrypted-iv",
+      "x-encrypted-auth-tag",
+      "x-encrypted-data"
+    ]
   })
 );
 
 app.use(express.json());
+
+// Public encryption key
+app.use("/api/encryption", apiEncryptionRoutes);
+
+// Public health checks
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Invito API is running",
+  });
+});
+
+app.get("/api", (req, res) => {
+  res.json({
+    success: true,
+    message: "Invito API is running",
+  });
+});
+
+// Encrypt all remaining API routes
+app.use("/api", apiEncryptionMiddleware);
 
 // DATABASE MIDDLEWARE
 app.use(async (req, res, next) => {
@@ -120,6 +166,8 @@ app.get("/api", (req, res) => {
 });
 
 // USER ROUTES
+
+
 app.use("/api/templates", templateRoutes);
 app.use("/api/invitations", invitationRoutes);
 app.use("/api/guests", guestRoutes);
@@ -128,6 +176,7 @@ app.use("/api/payment", paymentRoutes);
 app.use("/api/plans", planRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/chat", chatRoutes);
+
 
 // ADMIN ROUTES
 app.use("/api/admin/auth", adminAuthRoutes);
