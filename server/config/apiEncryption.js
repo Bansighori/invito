@@ -2,10 +2,8 @@
 const fs = require("fs");
 const path = require("path");
 
-// Location of the backend secrets folder
 const secretsFolder = path.join(__dirname, "../secrets");
 
-// Key file paths
 const privateKeyPath = path.join(
   secretsFolder,
   "api-private.pem"
@@ -16,28 +14,27 @@ const publicKeyPath = path.join(
   "api-public.pem"
 );
 
-// Check whether both key files exist
-if (!fs.existsSync(privateKeyPath)) {
+const privateKey = process.env.API_PRIVATE_KEY
+  ? process.env.API_PRIVATE_KEY.replace(/\\n/g, "\n")
+  : fs.existsSync(privateKeyPath)
+    ? fs.readFileSync(privateKeyPath, "utf8")
+    : null;
+
+const publicKey = process.env.API_PUBLIC_KEY
+  ? process.env.API_PUBLIC_KEY.replace(/\\n/g, "\n")
+  : fs.existsSync(publicKeyPath)
+    ? fs.readFileSync(publicKeyPath, "utf8")
+    : null;
+
+if (!privateKey) {
   throw new Error("API private key not found!");
 }
 
-if (!fs.existsSync(publicKeyPath)) {
+if (!publicKey) {
   throw new Error("API public key not found!");
 }
 
-// Read keys from files
-const privateKey = fs.readFileSync(
-  privateKeyPath,
-  "utf8"
-);
-
-const publicKey = fs.readFileSync(
-  publicKeyPath,
-  "utf8"
-);
-
-// Export keys for backend use
 module.exports = {
   privateKey,
-  publicKey
+  publicKey,
 };
